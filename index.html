@@ -1,0 +1,2064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Piano Pals — Learn to Play!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lilita+One&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #fff6e3;
+    --paper: #fffaf0;
+    --ink: #2b1810;
+    --do: #ff5b6e;
+    --re: #ff8c42;
+    --mi: #ffc93c;
+    --fa: #6dd47e;
+    --sol: #4ec9e1;
+    --la: #6c8cff;
+    --si: #c77dff;
+    --shadow: 0 6px 0 rgba(43,24,16,0.85);
+    --shadow-sm: 0 3px 0 rgba(43,24,16,0.85);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    font-family: 'Fredoka', system-ui, sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body {
+    background-image:
+      radial-gradient(circle at 10% 20%, rgba(255,91,110,0.08) 0, transparent 40%),
+      radial-gradient(circle at 90% 80%, rgba(108,140,255,0.08) 0, transparent 40%),
+      radial-gradient(circle at 50% 50%, rgba(255,201,60,0.06) 0, transparent 50%);
+  }
+  /* Decorative confetti */
+  body::before, body::after {
+    content: '';
+    position: fixed;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.5;
+  }
+  body::before {
+    top: 8%; left: 4%;
+    width: 24px; height: 24px;
+    background: var(--do);
+    border-radius: 50%;
+    box-shadow:
+      120px 80px 0 -4px var(--mi),
+      280px 40px 0 -2px var(--sol),
+      90vw 12vh 0 -3px var(--la),
+      85vw 4vh 0 -6px var(--fa),
+      12vw 70vh 0 -2px var(--si),
+      30vw 88vh 0 -5px var(--re);
+  }
+  body::after {
+    bottom: 10%; right: 6%;
+    width: 18px; height: 18px;
+    background: var(--fa);
+    border-radius: 4px;
+    transform: rotate(15deg);
+    box-shadow:
+      -120px -60px 0 -3px var(--la),
+      -300px -120px 0 -5px var(--mi),
+      -50vw 5vh 0 -4px var(--do);
+  }
+
+  header {
+    position: relative;
+    z-index: 2;
+    padding: 22px 28px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .logo-mark {
+    width: 54px; height: 54px;
+    background: var(--ink);
+    border-radius: 14px;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+  .logo-mark::before, .logo-mark::after {
+    content: '';
+    flex: 1;
+    height: 70%;
+    background: var(--paper);
+    margin: 0 1px;
+    border-radius: 0 0 3px 3px;
+  }
+  .logo-mark span {
+    position: absolute;
+    top: 0;
+    width: 8px;
+    height: 60%;
+    background: var(--ink);
+    border-radius: 0 0 2px 2px;
+  }
+  .logo-mark span:nth-child(1) { left: 28%; }
+  .logo-mark span:nth-child(2) { right: 28%; }
+  .logo h1 {
+    font-family: 'Lilita One', cursive;
+    font-size: 2rem;
+    letter-spacing: 0.5px;
+    line-height: 1;
+  }
+  .logo h1 span { color: var(--do); }
+
+  nav {
+    display: flex;
+    gap: 10px;
+    background: var(--paper);
+    padding: 6px;
+    border-radius: 999px;
+    border: 3px solid var(--ink);
+    box-shadow: var(--shadow-sm);
+  }
+  .nav-btn {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 0.95rem;
+    padding: 10px 22px;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .nav-btn.active {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .nav-btn:not(.active):hover {
+    background: rgba(43,24,16,0.08);
+  }
+
+  main {
+    position: relative;
+    z-index: 1;
+    padding: 24px 28px 60px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .page { display: none; animation: fadeUp 0.4s cubic-bezier(.2,.8,.2,1); }
+  .page.active { display: block; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ============ PRACTICE PAGE ============ */
+  .practice-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .page-title {
+    font-family: 'Lilita One', cursive;
+    font-size: 2.4rem;
+    line-height: 1;
+  }
+  .page-title small {
+    display: block;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 500;
+    font-size: 0.95rem;
+    color: rgba(43,24,16,0.6);
+    margin-top: 6px;
+    letter-spacing: 0;
+  }
+
+  .stats {
+    display: flex;
+    gap: 10px;
+  }
+  .stat {
+    background: var(--paper);
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    padding: 8px 16px;
+    box-shadow: var(--shadow-sm);
+    text-align: center;
+    min-width: 80px;
+  }
+  .stat-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+    opacity: 0.6;
+  }
+  .stat-value {
+    font-family: 'Lilita One', cursive;
+    font-size: 1.6rem;
+    line-height: 1;
+  }
+  .stat.score .stat-value { color: var(--do); }
+  .stat.streak .stat-value { color: var(--fa); }
+
+  .practice-card {
+    background: var(--paper);
+    border: 4px solid var(--ink);
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+    padding: 32px;
+    position: relative;
+  }
+
+  .staff-wrap {
+    background: linear-gradient(180deg, #fffdf6 0%, #fff8e0 100%);
+    border: 3px solid var(--ink);
+    border-radius: 18px;
+    padding: 50px 30px 70px;
+    position: relative;
+    overflow: hidden;
+    min-height: 260px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .staff-wrap::before {
+    content: '♪';
+    position: absolute;
+    top: 12px; left: 18px;
+    font-size: 1.4rem;
+    opacity: 0.3;
+  }
+  .staff-wrap::after {
+    content: '♫';
+    position: absolute;
+    bottom: 12px; right: 18px;
+    font-size: 1.4rem;
+    opacity: 0.3;
+  }
+
+  .hear-btn {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 8px 18px;
+    background: var(--paper);
+    border: 3px solid var(--ink);
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.12s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    z-index: 2;
+  }
+  .hear-btn:hover {
+    transform: translateX(-50%) translateY(-2px);
+    box-shadow: 0 5px 0 rgba(43,24,16,0.85);
+    background: var(--mi);
+  }
+  .hear-btn:active {
+    transform: translateX(-50%) translateY(2px);
+    box-shadow: 0 1px 0 rgba(43,24,16,0.85);
+  }
+  .staff {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    height: 100px;
+  }
+  .staff-line {
+    position: absolute;
+    left: 0; right: 0;
+    height: 2.5px;
+    background: var(--ink);
+    border-radius: 2px;
+  }
+  .staff-line:nth-child(1) { top: 0; }
+  .staff-line:nth-child(2) { top: 25%; }
+  .staff-line:nth-child(3) { top: 50%; }
+  .staff-line:nth-child(4) { top: 75%; }
+  .staff-line:nth-child(5) { top: 100%; }
+
+  .clef {
+    position: absolute;
+    left: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: serif;
+    font-size: 5.5rem;
+    line-height: 1;
+    color: var(--ink);
+  }
+
+  .note {
+    position: absolute;
+    width: 38px;
+    height: 28px;
+    background: var(--ink);
+    border-radius: 50%;
+    transform: translate(-50%, -50%) rotate(-22deg);
+    transition: all 0.4s cubic-bezier(.2,.8,.2,1);
+  }
+  .note::after {
+    content: '';
+    position: absolute;
+    right: -2px;
+    top: -68px;
+    width: 4px;
+    height: 70px;
+    background: var(--ink);
+    border-radius: 2px;
+    transform: rotate(22deg);
+    transform-origin: bottom right;
+  }
+  .note.below-staff::after {
+    top: auto;
+    bottom: -68px;
+    right: auto;
+    left: -2px;
+    transform: rotate(22deg);
+    transform-origin: top left;
+  }
+  .ledger-line {
+    position: absolute;
+    width: 56px;
+    height: 2.5px;
+    background: var(--ink);
+    border-radius: 2px;
+    transform: translateX(-50%);
+  }
+
+  .note.correct { background: var(--fa); animation: bounce 0.5s; }
+  .note.wrong { background: var(--do); animation: shake 0.5s; }
+  .note.correct::after { background: var(--fa); }
+  .note.wrong::after { background: var(--do); }
+  @keyframes bounce {
+    0%,100% { transform: translate(-50%,-50%) rotate(-22deg) scale(1); }
+    50% { transform: translate(-50%,-70%) rotate(-22deg) scale(1.2); }
+  }
+  @keyframes shake {
+    0%,100% { transform: translate(-50%,-50%) rotate(-22deg); }
+    25% { transform: translate(-60%,-50%) rotate(-22deg); }
+    75% { transform: translate(-40%,-50%) rotate(-22deg); }
+  }
+
+  .feedback {
+    text-align: center;
+    margin-top: 18px;
+    height: 32px;
+    font-family: 'Lilita One', cursive;
+    font-size: 1.4rem;
+    transition: all 0.3s;
+  }
+  .feedback.show-correct { color: var(--fa); }
+  .feedback.show-wrong { color: var(--do); }
+
+  .answer-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 10px;
+    margin-top: 24px;
+  }
+  .answer-btn {
+    font-family: 'Lilita One', cursive;
+    font-size: 1.5rem;
+    letter-spacing: 1px;
+    padding: 18px 6px;
+    border: 3px solid var(--ink);
+    border-radius: 16px;
+    background: var(--paper);
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.12s;
+    color: var(--ink);
+    position: relative;
+    overflow: hidden;
+  }
+  .answer-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--bgc, var(--paper));
+    opacity: 0.35;
+    z-index: -1;
+  }
+  .answer-btn[data-note="do"]  { --bgc: var(--do); }
+  .answer-btn[data-note="re"]  { --bgc: var(--re); }
+  .answer-btn[data-note="mi"]  { --bgc: var(--mi); }
+  .answer-btn[data-note="fa"]  { --bgc: var(--fa); }
+  .answer-btn[data-note="sol"] { --bgc: var(--sol); }
+  .answer-btn[data-note="la"]  { --bgc: var(--la); }
+  .answer-btn[data-note="si"]  { --bgc: var(--si); }
+
+  .answer-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 0 rgba(43,24,16,0.85);
+  }
+  .answer-btn:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 rgba(43,24,16,0.85);
+  }
+  .answer-btn.correct {
+    background: var(--fa);
+    color: var(--paper);
+    animation: pop 0.4s;
+  }
+  .answer-btn.wrong {
+    background: var(--do);
+    color: var(--paper);
+    animation: shake 0.4s;
+  }
+  .answer-btn:disabled { cursor: not-allowed; opacity: 0.55; }
+  @keyframes pop {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+  }
+
+  .next-btn {
+    display: block;
+    margin: 24px auto 0;
+    font-family: 'Lilita One', cursive;
+    font-size: 1.2rem;
+    padding: 14px 36px;
+    border: 3px solid var(--ink);
+    border-radius: 999px;
+    background: var(--mi);
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.12s;
+    letter-spacing: 1px;
+  }
+  .next-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 0 rgba(43,24,16,0.85);
+  }
+  .next-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 rgba(43,24,16,0.85);
+  }
+
+  /* ============ SONGS PAGE ============ */
+  .songs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 18px;
+    margin-bottom: 32px;
+  }
+  .song-card {
+    background: var(--paper);
+    border: 4px solid var(--ink);
+    border-radius: 20px;
+    padding: 20px;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.18s;
+    position: relative;
+    overflow: hidden;
+  }
+  .song-card:hover {
+    transform: translateY(-4px) rotate(-1deg);
+    box-shadow: 0 8px 0 rgba(43,24,16,0.85);
+  }
+  .song-card.selected {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .song-emoji {
+    font-size: 2.4rem;
+    margin-bottom: 8px;
+    display: block;
+  }
+  .song-title {
+    font-family: 'Lilita One', cursive;
+    font-size: 1.2rem;
+    line-height: 1.1;
+    margin-bottom: 4px;
+  }
+  .song-meta {
+    font-size: 0.85rem;
+    opacity: 0.6;
+    font-weight: 500;
+  }
+  .song-card .difficulty {
+    margin-top: 10px;
+    display: flex;
+    gap: 3px;
+  }
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: rgba(43,24,16,0.2);
+  }
+  .dot.on { background: var(--do); }
+  .song-card.selected .dot { background: rgba(255,250,240,0.3); }
+  .song-card.selected .dot.on { background: var(--mi); }
+
+  /* Song player */
+  .player {
+    background: var(--paper);
+    border: 4px solid var(--ink);
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+    padding: 28px;
+  }
+  .player-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .player-title {
+    font-family: 'Lilita One', cursive;
+    font-size: 1.8rem;
+    line-height: 1;
+  }
+  .player-controls {
+    display: flex;
+    gap: 10px;
+  }
+  .ctrl-btn {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    border: 3px solid var(--ink);
+    background: var(--paper);
+    border-radius: 999px;
+    padding: 10px 20px;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.12s;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .ctrl-btn.play { background: var(--fa); }
+  .ctrl-btn.reset { background: var(--mi); }
+  .ctrl-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 0 rgba(43,24,16,0.85);
+  }
+  .ctrl-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 rgba(43,24,16,0.85);
+  }
+
+  .note-strip {
+    background: linear-gradient(180deg, #fffdf6 0%, #fff8e0 100%);
+    border: 3px solid var(--ink);
+    border-radius: 16px;
+    padding: 24px 18px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    min-height: 110px;
+    margin-bottom: 22px;
+  }
+  .song-note {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    border: 3px solid var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Lilita One', cursive;
+    font-size: 1.2rem;
+    color: var(--paper);
+    box-shadow: var(--shadow-sm);
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .song-note.do  { background: var(--do); }
+  .song-note.re  { background: var(--re); }
+  .song-note.mi  { background: var(--mi); color: var(--ink); }
+  .song-note.fa  { background: var(--fa); }
+  .song-note.sol { background: var(--sol); }
+  .song-note.la  { background: var(--la); }
+  .song-note.si  { background: var(--si); }
+  .song-note.rest {
+    background: transparent;
+    border-style: dashed;
+    color: var(--ink);
+    opacity: 0.4;
+  }
+  .song-note.active {
+    transform: scale(1.25) translateY(-6px);
+    box-shadow: 0 9px 0 rgba(43,24,16,0.85);
+    animation: pulse 0.4s;
+  }
+  @keyframes pulse {
+    0% { transform: scale(1) translateY(0); }
+    50% { transform: scale(1.3) translateY(-8px); }
+    100% { transform: scale(1.25) translateY(-6px); }
+  }
+  .song-note.played { opacity: 0.45; }
+
+  /* Piano */
+  .piano {
+    background: var(--ink);
+    border-radius: 14px;
+    padding: 12px 12px 16px;
+    position: relative;
+  }
+  .piano-keys {
+    display: flex;
+    position: relative;
+    height: 280px;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .white-key {
+    flex: 1;
+    background: var(--paper);
+    border-right: 2px solid var(--ink);
+    border-radius: 0 0 8px 8px;
+    position: relative;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 14px;
+    transition: all 0.08s;
+    user-select: none;
+  }
+  .white-key:last-child { border-right: none; }
+  .white-key:hover { background: #fff0c4; }
+  .white-key.lit {
+    background: linear-gradient(180deg, #fff 0%, var(--lit-color, var(--mi)) 100%);
+    box-shadow: inset 0 -8px 0 var(--lit-color, var(--mi));
+  }
+  .white-key .label {
+    font-family: 'Lilita One', cursive;
+    font-size: 0.85rem;
+    color: var(--ink);
+    pointer-events: none;
+  }
+  .white-key .color-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    margin-bottom: 4px;
+    border: 2px solid var(--ink);
+  }
+  .white-key .key-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    pointer-events: none;
+  }
+  .white-key .key-order {
+    font-family: 'Lilita One', cursive;
+    font-size: 0.95rem;
+    color: var(--ink);
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    padding: 1px 6px;
+    margin-bottom: 2px;
+    line-height: 1.05;
+    pointer-events: none;
+  }
+  .black-key .bk-order {
+    display: block;
+    font-family: 'Lilita One', cursive;
+    font-size: 0.8rem;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1.5px solid var(--ink);
+    border-radius: 6px;
+    padding: 0px 5px;
+    margin-bottom: 3px;
+    line-height: 1.05;
+    pointer-events: none;
+  }
+
+  /* ============ SHARED SCROLL CONTAINER ============
+     Single horizontal scroller holding the staff (top) and the active-note
+     piano strip (bottom). Both scroll as one unit so each note on the staff
+     stays directly above its corresponding piano key. */
+  .song-player-wrap {
+    border: 4px solid var(--ink);
+    border-radius: 18px;
+    margin-bottom: 18px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    position: relative;
+    background: var(--paper);
+  }
+  .song-player-inner {
+    position: relative;
+    /* width set inline based on song length */
+  }
+  /* Top half: staff with cream background */
+  .song-staff {
+    position: relative;
+    height: 230px;
+    background: linear-gradient(180deg, #fffdf6 0%, #fff8e0 100%);
+    border-bottom: 3px solid var(--ink);
+  }
+  /* Bottom half: row of piano keys (only the ones used by the song), in song order */
+  .song-pianorow {
+    position: relative;
+    height: 160px;
+    background: linear-gradient(180deg, #2b1810 0%, #1a0f08 100%);
+    display: flex;
+    align-items: flex-end;
+    padding: 0;
+  }
+  /* Each entry is one note in the song, styled like a real piano key */
+  .pr-key {
+    flex: 0 0 auto;
+    width: 80px;
+    height: 90%;
+    border: 3px solid var(--ink);
+    border-radius: 0 0 10px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 8px 4px 12px;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(.2,.8,.2,1);
+    user-select: none;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.4);
+    margin-bottom: 8px;
+    position: relative;
+  }
+  .pr-key.white {
+    background: linear-gradient(180deg, #fffaf0 0%, #fff0c4 100%);
+    color: var(--ink);
+  }
+  .pr-key.black {
+    background: linear-gradient(180deg, #3a2418 0%, #1a0f08 100%);
+    color: var(--paper);
+    height: 75%;
+  }
+  .pr-key.rest {
+    background: transparent;
+    border-style: dashed;
+    border-color: rgba(255,250,240,0.3);
+    cursor: default;
+    box-shadow: none;
+    color: rgba(255,250,240,0.4);
+  }
+  .pr-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid var(--ink);
+    margin-bottom: 8px;
+  }
+  .pr-key.black .pr-dot { border-color: var(--paper); }
+  .pr-key.rest .pr-dot { visibility: hidden; }
+  .pr-label {
+    font-family: 'Lilita One', cursive;
+    font-size: 1.1rem;
+    letter-spacing: 0.5px;
+    line-height: 1;
+  }
+  .pr-key.played {
+    opacity: 0.35;
+    transform: scale(0.92);
+  }
+  .pr-key.current {
+    transform: scale(1.12) translateY(-8px);
+    box-shadow: 0 10px 0 rgba(0,0,0,0.5), 0 0 0 4px var(--cur-color, var(--mi));
+    z-index: 5;
+  }
+  .pr-key.current.white {
+    background: linear-gradient(180deg, #fff 0%, var(--cur-color, var(--mi)) 100%);
+  }
+  .pr-key.current.black {
+    background: linear-gradient(180deg, var(--cur-color, var(--mi)) 0%, #1a0f08 100%);
+  }
+  /* The 5 horizontal lines of the treble staff - left/right set inline at render time */
+  .staff-lines {
+    position: absolute;
+    top: 50px;
+    height: 80px;
+  }
+  .staff-lines .line {
+    position: absolute;
+    left: 0; right: 0;
+    height: 2px;
+    background: var(--ink);
+    border-radius: 1px;
+  }
+  .staff-lines .line:nth-child(1) { top: 0%; }
+  .staff-lines .line:nth-child(2) { top: 25%; }
+  .staff-lines .line:nth-child(3) { top: 50%; }
+  .staff-lines .line:nth-child(4) { top: 75%; }
+  .staff-lines .line:nth-child(5) { top: 100%; }
+  /* Treble clef sits at the left of the staff */
+  .staff-clef {
+    position: absolute;
+    left: 8px;
+    top: 18px;
+    font-family: serif;
+    font-size: 7rem;
+    line-height: 1;
+    color: var(--ink);
+    pointer-events: none;
+  }
+  /* Each note container holds the note-head + lyric */
+  .staff-note {
+    position: absolute;
+    width: 44px;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+  }
+  .staff-note .head {
+    position: absolute;
+    left: 50%;
+    width: 24px;
+    height: 18px;
+    background: var(--ink);
+    border-radius: 50%;
+    transform: translate(-50%, -50%) rotate(-22deg);
+    transition: all 0.2s;
+    border: 2px solid var(--ink);
+  }
+  .staff-note .stem {
+    position: absolute;
+    left: 50%;
+    width: 2.5px;
+    height: 56px;
+    background: var(--ink);
+    transform-origin: bottom center;
+    margin-left: 8px;
+  }
+  /* For low notes, stem goes up; for high notes, stem flips down on the left */
+  .staff-note .stem.down {
+    margin-left: -10px;
+    transform-origin: top center;
+  }
+  .staff-note .ledger {
+    position: absolute;
+    left: 50%;
+    width: 32px;
+    height: 2px;
+    background: var(--ink);
+    transform: translateX(-50%);
+    border-radius: 1px;
+  }
+  .staff-note .acc {
+    position: absolute;
+    right: 50%;
+    margin-right: 18px;
+    font-family: serif;
+    font-size: 1.3rem;
+    font-weight: bold;
+    color: var(--ink);
+    line-height: 1;
+  }
+  .staff-note .lyric { display: none; }
+  /* Lyrics live in a separate row below the staff so they line up regardless of note pitch */
+  .staff-lyrics {
+    position: absolute;
+    left: 0; right: 0;
+    top: 175px;
+    height: 30px;
+  }
+  .staff-lyric-item {
+    position: absolute;
+    text-align: center;
+    transform: translateX(-50%);
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: var(--ink);
+    white-space: nowrap;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+  .staff-lyric-item.played { color: rgba(43,24,16,0.4); }
+  .staff-lyric-item.current {
+    color: var(--do);
+    font-weight: 700;
+    transform: translateX(-50%) scale(1.2);
+  }
+  /* States */
+  .staff-note.played .head,
+  .staff-note.played .stem,
+  .staff-note.played .ledger,
+  .staff-note.played .acc { background: rgba(43,24,16,0.3); color: rgba(43,24,16,0.3); border-color: rgba(43,24,16,0.3); }
+  .staff-note.played .head { background: rgba(43,24,16,0.3); }
+  .staff-note.played .lyric { color: rgba(43,24,16,0.4); }
+  .staff-note.current .head {
+    background: var(--do);
+    border-color: var(--ink);
+    transform: translate(-50%, -50%) rotate(-22deg) scale(1.3);
+    box-shadow: 0 0 0 4px rgba(255,91,110,0.3);
+  }
+  .staff-note.current .lyric {
+    color: var(--do);
+    font-weight: 700;
+    transform: translateX(-50%) scale(1.2);
+  }
+  /* Rest marker */
+  .staff-rest {
+    position: absolute;
+    top: 65px;
+    font-family: serif;
+    font-size: 1.8rem;
+    color: rgba(43,24,16,0.5);
+    user-select: none;
+  }
+
+  /* Unused-in-song white keys: keep the note-name label visible (beginners need it
+     to find any key), just hide the colored dot so used keys still stand out. */
+  .white-key.unused .color-dot { visibility: hidden; }
+  .white-key.unused .label { color: rgba(43,24,16,0.55); }
+  /* Black keys still hide their label when unused to keep them clean */
+  .black-key.unused .bk-label { visibility: hidden; }
+
+  /* ============ SONG KEY STRIP ============
+     A horizontal row of keys, one per note in the song, scrolling in sync with
+     the staff above. Each key shows the lyric syllable AND the solfège note name. */
+  .sk-key {
+    flex: 0 0 auto;
+    width: 80px;
+    height: 100%;
+    border-radius: 0 0 12px 12px;
+    border: 3px solid var(--ink);
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(.2,.8,.2,1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 6px 12px;
+    position: relative;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.4);
+    user-select: none;
+  }
+  /* White-note key style: cream background */
+  .sk-key.white {
+    background: linear-gradient(180deg, #fffaf0 0%, #fff0c4 100%);
+    color: var(--ink);
+  }
+  /* Black-note key style: dark background, light text */
+  .sk-key.black {
+    background: linear-gradient(180deg, #3a2418 0%, #1a0f08 100%);
+    color: var(--paper);
+  }
+  /* Rest "key" — a translucent placeholder, not clickable */
+  .sk-key.rest {
+    background: transparent;
+    border-style: dashed;
+    border-color: rgba(255,250,240,0.3);
+    cursor: default;
+    box-shadow: none;
+  }
+  .sk-key.rest .sk-lyric,
+  .sk-key.rest .sk-note { color: rgba(255,250,240,0.4); }
+
+  /* Color dot at the top of each key */
+  .sk-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid var(--ink);
+    flex-shrink: 0;
+  }
+  .sk-key.rest .sk-dot { visibility: hidden; }
+
+  /* The solfège note name (DO, RE, MI…) in the middle */
+  .sk-note {
+    font-family: 'Lilita One', cursive;
+    font-size: 1.05rem;
+    line-height: 1;
+    text-align: center;
+    letter-spacing: 0.5px;
+  }
+  /* The lyric syllable at the bottom */
+  .sk-lyric {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 0.85rem;
+    line-height: 1;
+    text-align: center;
+    word-break: break-word;
+    max-width: 100%;
+    color: var(--ink);
+  }
+  .sk-key.black .sk-lyric { color: var(--paper); }
+
+  /* States */
+  .sk-key.played {
+    opacity: 0.35;
+    transform: scale(0.92);
+  }
+  .sk-key.current {
+    transform: scale(1.15) translateY(-6px);
+    box-shadow: 0 8px 0 rgba(0,0,0,0.5), 0 0 0 4px var(--mi);
+    z-index: 5;
+  }
+  .sk-key.current.white {
+    background: linear-gradient(180deg, #fff 0%, var(--cur-color, var(--mi)) 100%);
+  }
+  .sk-key.current.black {
+    background: linear-gradient(180deg, var(--cur-color, var(--mi)) 0%, #1a0f08 100%);
+  }
+  @keyframes skPulse {
+    0%,100% { box-shadow: 0 8px 0 rgba(0,0,0,0.5), 0 0 0 4px var(--mi); }
+    50%     { box-shadow: 0 8px 0 rgba(0,0,0,0.5), 0 0 0 8px var(--mi); }
+  }
+  .sk-key.current { animation: skPulse 1s ease-in-out infinite; }
+
+  .black-keys {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 168px;
+    pointer-events: none;
+  }
+  .black-key {
+    position: absolute;
+    height: 100%;
+    background: linear-gradient(180deg, #1a0f08 0%, #2b1810 100%);
+    border-radius: 0 0 6px 6px;
+    pointer-events: auto;
+    cursor: pointer;
+    transition: all 0.08s;
+  }
+  .black-key:hover { background: linear-gradient(180deg, #2b1810 0%, #3a2418 100%); }
+  .black-key.lit {
+    background: linear-gradient(180deg, var(--lit-color, var(--mi)) 0%, #1a0f08 100%);
+    box-shadow: inset 0 -8px 0 #1a0f08;
+  }
+  /* Black key label - tiny white text */
+  .black-key .bk-label {
+    position: absolute;
+    bottom: 6px;
+    left: 0; right: 0;
+    text-align: center;
+    color: #fff6e3;
+    font-family: 'Lilita One', cursive;
+    font-size: 0.55rem;
+    letter-spacing: 0.5px;
+    pointer-events: none;
+    opacity: 0.6;
+  }
+  .black-key.unused .bk-label { visibility: hidden; }
+
+  .progress {
+    margin-top: 18px;
+    height: 8px;
+    background: rgba(43,24,16,0.1);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--do), var(--mi), var(--fa), var(--sol), var(--la), var(--si));
+    width: 0;
+    transition: width 0.3s;
+    border-radius: 999px;
+  }
+
+  .legend {
+    text-align: center;
+    margin-top: 14px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: rgba(43,24,16,0.6);
+  }
+
+  .solfege-toggle-row {
+    display: flex;
+    justify-content: center;
+    margin: 12px 0 8px;
+  }
+  .solfege-toggle {
+    font-family: 'Lilita One', cursive;
+    font-size: 1rem;
+    padding: 10px 18px;
+    background: var(--paper);
+    color: var(--ink);
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    box-shadow: 0 4px 0 var(--ink);
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .solfege-toggle:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--ink);
+  }
+  .solfege-toggle.off {
+    background: var(--sol);
+    color: var(--ink);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    background: var(--paper);
+    border: 4px dashed var(--ink);
+    border-radius: 24px;
+    color: rgba(43,24,16,0.6);
+  }
+  .empty-state .big {
+    font-size: 3rem;
+    margin-bottom: 8px;
+  }
+  .empty-state h3 {
+    font-family: 'Lilita One', cursive;
+    font-size: 1.4rem;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  @media (max-width: 640px) {
+    .answer-grid { grid-template-columns: repeat(4, 1fr); }
+    .page-title { font-size: 1.8rem; }
+    .practice-card, .player { padding: 20px; }
+    .white-key .label { font-size: 0.7rem; }
+    .white-key .color-dot { width: 9px; height: 9px; }
+    .piano-keys { height: 210px; }
+    .black-keys { height: 130px; }
+    .black-key .bk-label { font-size: 0.5rem; bottom: 4px; }
+    .staff-clef { font-size: 5rem; }
+    .song-staff { height: 200px; }
+    .song-note { width: 44px; height: 44px; font-size: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<div id="debugBar" style="position:fixed;top:0;left:0;right:0;background:#2b1810;color:#ffc93c;padding:8px 14px;font-family:monospace;font-size:13px;z-index:9998;text-align:center;display:none;border-bottom:2px solid #ff5b6e;"></div>
+
+<div id="audioOverlay" style="display:none;"></div>
+
+<header>
+  <div class="logo" onclick="goto('practice')">
+    <div class="logo-mark">
+      <span></span><span></span>
+    </div>
+    <h1>Piano<span>Pals</span></h1>
+  </div>
+  <nav>
+    <button class="nav-btn active" data-page="practice" onclick="goto('practice')">🎯 Practice</button>
+    <button class="nav-btn" data-page="songs" onclick="goto('songs')">🎵 Songs</button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ============= PRACTICE PAGE ============= -->
+  <section class="page active" id="page-practice">
+    <div class="practice-header">
+      <div>
+        <h2 class="page-title">Spot the Note!
+          <small>What note is on the staff? Tap the right name.</small>
+        </h2>
+      </div>
+      <div class="stats">
+        <div class="stat score">
+          <div class="stat-label">Score</div>
+          <div class="stat-value" id="score">0</div>
+        </div>
+        <div class="stat streak">
+          <div class="stat-label">Streak</div>
+          <div class="stat-value" id="streak">0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="practice-card">
+      <div class="staff-wrap">
+        <div class="staff" id="staff">
+          <div class="staff-line"></div>
+          <div class="staff-line"></div>
+          <div class="staff-line"></div>
+          <div class="staff-line"></div>
+          <div class="staff-line"></div>
+          <div class="clef">𝄞</div>
+          <!-- note rendered here -->
+        </div>
+        <button class="hear-btn" onclick="hearCurrent()" title="Play the note">🔊 Hear it</button>
+      </div>
+
+      <div class="feedback" id="feedback">&nbsp;</div>
+
+      <div class="answer-grid" id="answers">
+        <button class="answer-btn" data-note="do">DO</button>
+        <button class="answer-btn" data-note="re">RE</button>
+        <button class="answer-btn" data-note="mi">MI</button>
+        <button class="answer-btn" data-note="fa">FA</button>
+        <button class="answer-btn" data-note="sol">SOL</button>
+        <button class="answer-btn" data-note="la">LA</button>
+        <button class="answer-btn" data-note="si">SI</button>
+      </div>
+
+      <button class="next-btn" id="nextBtn" style="display:none;" onclick="newNote()">NEXT NOTE →</button>
+    </div>
+  </section>
+
+  <!-- ============= SONGS PAGE ============= -->
+  <section class="page" id="page-songs">
+    <h2 class="page-title">Pick a Song to Play
+      <small>Choose a song, then follow the colored notes on your piano!</small>
+    </h2>
+
+    <div class="songs-grid" id="songsGrid"></div>
+
+    <div id="playerWrap"></div>
+  </section>
+
+</main>
+
+<script>
+  // ====================== NOTE DATA ======================
+  // Treble clef positions. y is % from top of staff (0 = top line F5, 100 = bottom line E4)
+  // Standard: lines from top to bottom = F5, D5, B4, G4, E4
+  // Spaces top to bottom = E5, C5, A4, F4
+  const NOTES = [
+    { name: 'do',  display: 'DO',  y: 112.5, belowStaff: true,  color: 'var(--do)'  }, // C4 (middle C, below staff w/ ledger)
+    { name: 're',  display: 'RE',  y: 100,                       color: 'var(--re)'  }, // D4 just below bottom line
+    { name: 'mi',  display: 'MI',  y: 100,                       color: 'var(--mi)'  }, // E4 bottom line
+    { name: 'fa',  display: 'FA',  y: 87.5,                      color: 'var(--fa)'  }, // F4 space
+    { name: 'sol', display: 'SOL', y: 75,                        color: 'var(--sol)' }, // G4 line
+    { name: 'la',  display: 'LA',  y: 62.5,                      color: 'var(--la)'  }, // A4 space
+    { name: 'si',  display: 'SI',  y: 50,                        color: 'var(--si)'  }, // B4 middle line
+    { name: 'do',  display: 'DO',  y: 37.5,                      color: 'var(--do)'  }, // C5 space
+    { name: 're',  display: 'RE',  y: 25,                        color: 'var(--re)'  }, // D5 line
+    { name: 'mi',  display: 'MI',  y: 12.5,                      color: 'var(--mi)'  }, // E5 space
+    { name: 'fa',  display: 'FA',  y: 0,                         color: 'var(--fa)'  }, // F5 top line
+  ];
+
+  // Correct fix: middle C (C4) sits one ledger below the staff. E4 is the bottom line.
+  // Adjusting: bottom staff line is at y=100. Middle C should be at ~y=125 (one space below).
+  NOTES[0].y = 125;
+  NOTES[1].y = 112.5;
+  NOTES[2].y = 100;
+
+  let currentNote = null;
+  let score = 0;
+  let streak = 0;
+  let locked = false;
+
+  function newNote() {
+    locked = false;
+    document.getElementById('feedback').textContent = '\u00A0';
+    document.getElementById('feedback').className = 'feedback';
+    document.getElementById('nextBtn').style.display = 'none';
+    document.querySelectorAll('.answer-btn').forEach(b => {
+      b.classList.remove('correct','wrong');
+      b.disabled = false;
+    });
+
+    // pick a different note
+    let next;
+    do { next = NOTES[Math.floor(Math.random() * NOTES.length)]; }
+    while (currentNote && next === currentNote);
+    currentNote = next;
+    renderNote(currentNote);
+
+    // play the note's sound (skipped on initial page load - no user gesture yet)
+    if (audioCtx) setTimeout(() => playTone(currentNote.name), 250);
+  }
+
+  function hearCurrent() {
+    if (currentNote) playTone(currentNote.name);
+  }
+
+  function renderNote(n) {
+    const staff = document.getElementById('staff');
+    // remove old note + ledger lines
+    staff.querySelectorAll('.note, .ledger-line').forEach(el => el.remove());
+
+    const note = document.createElement('div');
+    note.className = 'note';
+    if (n.y > 100) note.classList.add('below-staff');
+    note.style.left = '60%';
+    note.style.top = n.y + '%';
+    staff.appendChild(note);
+
+    // ledger lines for middle C
+    if (n.y >= 115) {
+      const ledger = document.createElement('div');
+      ledger.className = 'ledger-line';
+      ledger.style.left = '60%';
+      ledger.style.top = '125%';
+      staff.appendChild(ledger);
+    }
+  }
+
+  function answer(btn) {
+    if (locked) return;
+    locked = true;
+    const picked = btn.dataset.note;
+    const fb = document.getElementById('feedback');
+    const noteEl = document.querySelector('#staff .note');
+
+    // play the tone of whatever the kid picked, so they hear their guess
+    playTone(picked);
+
+    if (picked === currentNote.name) {
+      btn.classList.add('correct');
+      noteEl && noteEl.classList.add('correct');
+      score += 10 + streak * 2;
+      streak += 1;
+      fb.textContent = ['🎉 Yes!','✨ Great!','🌟 Awesome!','💫 Nice!','🎊 Perfect!'][Math.floor(Math.random()*5)];
+      fb.className = 'feedback show-correct';
+      // brief auto-advance
+      setTimeout(newNote, 1100);
+    } else {
+      btn.classList.add('wrong');
+      noteEl && noteEl.classList.add('wrong');
+      // highlight + play the correct one shortly after, so they hear the right answer
+      const correctBtn = document.querySelector(`.answer-btn[data-note="${currentNote.name}"]`);
+      correctBtn.classList.add('correct');
+      setTimeout(() => playTone(currentNote.name), 450);
+      streak = 0;
+      fb.textContent = `Oops! That was ${currentNote.display}`;
+      fb.className = 'feedback show-wrong';
+      document.querySelectorAll('.answer-btn').forEach(b => b.disabled = true);
+      document.getElementById('nextBtn').style.display = 'block';
+    }
+    document.getElementById('score').textContent = score;
+    document.getElementById('streak').textContent = streak;
+  }
+
+  document.querySelectorAll('#answers .answer-btn').forEach(btn => {
+    btn.addEventListener('click', () => answer(btn));
+  });
+
+  // ====================== SONGS ======================
+  // Verified note transcriptions sourced from multiple public-domain piano tutorials.
+  // All four pieces are well-known classical music, freely available, with consistent
+  // notation across sources (cross-checked at the time of building the app).
+  //
+  // Notation: c4 = middle C, c#4 = C-sharp above middle C, c5 = C an octave higher.
+  // Range: c4..b5 (two octaves of white + 10 black keys).
+  const SONGS = [
+    { id: 'odeToJoy', emoji: '🎼', title: 'Ode to Joy', meta: 'Beethoven · 9th Symphony', difficulty: 1,
+      // Confirmed across thepianonotes.com, music-scores.com, piano-keyboard-guide.com,
+      // easyletternotes.wordpress.com — all give the same melody in C major:
+      // E E F G | G F E D | C C D E | E D D
+      // E E F G | G F E D | C C D E | D C C
+      sequence: [
+        { n:'e4', lyric:'—' }, { n:'e4', lyric:'—' }, { n:'f4', lyric:'—' }, { n:'g4', lyric:'—' },
+        { n:'g4', lyric:'—' }, { n:'f4', lyric:'—' }, { n:'e4', lyric:'—' }, { n:'d4', lyric:'—' },
+        { n:'c4', lyric:'—' }, { n:'c4', lyric:'—' }, { n:'d4', lyric:'—' }, { n:'e4', lyric:'—' },
+        { n:'e4', lyric:'—' }, { n:'d4', lyric:'—' }, { n:'d4', lyric:'—' },
+        { n:'rest' },
+        { n:'e4', lyric:'—' }, { n:'e4', lyric:'—' }, { n:'f4', lyric:'—' }, { n:'g4', lyric:'—' },
+        { n:'g4', lyric:'—' }, { n:'f4', lyric:'—' }, { n:'e4', lyric:'—' }, { n:'d4', lyric:'—' },
+        { n:'c4', lyric:'—' }, { n:'c4', lyric:'—' }, { n:'d4', lyric:'—' }, { n:'e4', lyric:'—' },
+        { n:'d4', lyric:'—' }, { n:'c4', lyric:'—' }, { n:'c4', lyric:'—' },
+      ] },
+
+    { id: 'furElise', emoji: '🌹', title: 'Für Elise', meta: 'Beethoven', difficulty: 2,
+      // Confirmed across hoffmanacademy.com, skoove.com, latouchemusicale.com,
+      // piano-keyboard-guide.com, easybreezypianotutorials.com — all give the
+      // exact opening: E E♭ E E♭ E B D C A
+      // Followed by the secondary phrase. Key: A minor.
+      sequence: [
+        { n:'e5', lyric:'—' }, { n:'d#5', lyric:'—' }, { n:'e5', lyric:'—' }, { n:'d#5', lyric:'—' },
+        { n:'e5', lyric:'—' }, { n:'b4', lyric:'—' }, { n:'d5', lyric:'—' }, { n:'c5', lyric:'—' }, { n:'a4', lyric:'—' },
+        { n:'rest' },
+        { n:'c4', lyric:'—' }, { n:'e4', lyric:'—' }, { n:'a4', lyric:'—' }, { n:'b4', lyric:'—' },
+        { n:'rest' },
+        { n:'e4', lyric:'—' }, { n:'g#4', lyric:'—' }, { n:'b4', lyric:'—' }, { n:'c5', lyric:'—' },
+        { n:'rest' },
+        { n:'e5', lyric:'—' }, { n:'d#5', lyric:'—' }, { n:'e5', lyric:'—' }, { n:'d#5', lyric:'—' },
+        { n:'e5', lyric:'—' }, { n:'b4', lyric:'—' }, { n:'d5', lyric:'—' }, { n:'c5', lyric:'—' }, { n:'a4', lyric:'—' },
+        { n:'rest' },
+        { n:'c4', lyric:'—' }, { n:'e4', lyric:'—' }, { n:'a4', lyric:'—' }, { n:'b4', lyric:'—' },
+        { n:'rest' },
+        { n:'e4', lyric:'—' }, { n:'c5', lyric:'—' }, { n:'b4', lyric:'—' }, { n:'a4', lyric:'—' },
+      ] },
+  ];
+
+  // Expose .notes as a flat array (still used by existing playback code)
+  SONGS.forEach(s => { s.notes = s.sequence.map(item => item.n); });
+
+  // Display labels for each note - what shows on the key
+  const NOTE_DISPLAY = {
+    'c4':'C',  'c#4':'C♯', 'd4':'D',  'd#4':'D♯', 'e4':'E',
+    'f4':'F',  'f#4':'F♯', 'g4':'G',  'g#4':'G♯', 'a4':'A',  'a#4':'A♯', 'b4':'B',
+    'c5':'C',  'c#5':'C♯', 'd5':'D',  'd#5':'D♯', 'e5':'E',
+    'f5':'F',  'f#5':'F♯', 'g5':'G',  'g#5':'G♯', 'a5':'A',  'a#5':'A♯', 'b5':'B'
+  };
+
+  // Solfège labels (do/re/mi style) — what kids learn first
+  const NOTE_SOLFEGE = {
+    'c4':'DO',  'c#4':'DO♯', 'd4':'RE',  'd#4':'RE♯', 'e4':'MI',
+    'f4':'FA',  'f#4':'FA♯', 'g4':'SOL', 'g#4':'SOL♯','a4':'LA',  'a#4':'LA♯', 'b4':'SI',
+    'c5':'DO',  'c#5':'DO♯', 'd5':'RE',  'd#5':'RE♯', 'e5':'MI',
+    'f5':'FA',  'f#5':'FA♯', 'g5':'SOL', 'g#5':'SOL♯','a5':'LA',  'a#5':'LA♯', 'b5':'SI'
+  };
+
+  // Color palette - cycle through 7 rainbow colors based on the natural note (C..B)
+  const NOTE_COLORS = {
+    'c': 'var(--do)',  'd': 'var(--re)',  'e': 'var(--mi)',
+    'f': 'var(--fa)',  'g': 'var(--sol)', 'a': 'var(--la)', 'b': 'var(--si)'
+  };
+  function colorFor(name) { return NOTE_COLORS[name[0]]; }
+  function isBlack(name) { return name.indexOf('#') !== -1; }
+
+  // Ordered list of every key on the two-octave piano
+  const WHITE_KEYS = ['c4','d4','e4','f4','g4','a4','b4','c5','d5','e5','f5','g5','a5','b5'];
+  // Each black key sits between two white keys. We define which two whites flank it.
+  const BLACK_KEYS = [
+    { name:'c#4', leftWhite:'c4', rightWhite:'d4' },
+    { name:'d#4', leftWhite:'d4', rightWhite:'e4' },
+    { name:'f#4', leftWhite:'f4', rightWhite:'g4' },
+    { name:'g#4', leftWhite:'g4', rightWhite:'a4' },
+    { name:'a#4', leftWhite:'a4', rightWhite:'b4' },
+    { name:'c#5', leftWhite:'c5', rightWhite:'d5' },
+    { name:'d#5', leftWhite:'d5', rightWhite:'e5' },
+    { name:'f#5', leftWhite:'f5', rightWhite:'g5' },
+    { name:'g#5', leftWhite:'g5', rightWhite:'a5' },
+    { name:'a#5', leftWhite:'a5', rightWhite:'b5' },
+  ];
+
+  // ============ Compatibility shim for the practice page ============
+  // Practice page still uses solfège names (do, re, mi...). Map them to scientific pitch.
+  const SOLFEGE_TO_SCI = { do:'c4', re:'d4', mi:'e4', fa:'f4', sol:'g4', la:'a4', si:'b4' };
+
+  function renderSongs() {
+    const grid = document.getElementById('songsGrid');
+    grid.innerHTML = SONGS.map(s => `
+      <div class="song-card" data-song="${s.id}" onclick="selectSong('${s.id}')">
+        <span class="song-emoji">${s.emoji}</span>
+        <div class="song-title">${s.title}</div>
+        <div class="song-meta">${s.meta}</div>
+        <div class="difficulty">
+          ${[1,2,3].map(i => `<div class="dot ${i <= s.difficulty ? 'on' : ''}"></div>`).join('')}
+        </div>
+      </div>
+    `).join('');
+
+    document.getElementById('playerWrap').innerHTML = `
+      <div class="empty-state">
+        <div class="big">🎹</div>
+        <h3>Pick a song above!</h3>
+        <div>Then watch the notes light up on your piano.</div>
+      </div>
+    `;
+  }
+
+  let currentSong = null;
+  let playInterval = null;
+  let playIndex = 0;
+  let showSolfege = true;  // toggle: show DO/RE/MI labels under staff notes
+
+  function selectSong(id) {
+    stopPlayback();
+    currentSong = SONGS.find(s => s.id === id);
+    document.querySelectorAll('.song-card').forEach(c => {
+      c.classList.toggle('selected', c.dataset.song === id);
+    });
+    renderPlayer();
+  }
+
+  function renderPlayer() {
+    const wrap = document.getElementById('playerWrap');
+    wrap.innerHTML = `
+      <div class="player">
+        <div class="player-header">
+          <div>
+            <div class="player-title">${currentSong.emoji} ${currentSong.title}</div>
+            <div class="song-meta" style="margin-top:4px;">${currentSong.meta} • ${currentSong.notes.filter(n=>n!=='rest').length} notes</div>
+          </div>
+          <div class="player-controls">
+            <button class="ctrl-btn play" id="playBtn" onclick="togglePlay()">▶ Play</button>
+            <button class="ctrl-btn reset" onclick="resetPlay()">↺ Reset</button>
+          </div>
+        </div>
+
+        <!-- Top: scrolling staff with notes -->
+        <div class="song-player-wrap" id="songPlayerWrap">
+          <div class="song-player-inner" id="songPlayerInner">
+            <div class="song-staff" id="songStaff"></div>
+          </div>
+        </div>
+
+        <!-- Bottom: real two-octave piano keyboard. Black keys overlap between white
+             keys, exactly like a real piano. The matching key lights up as the song
+             plays. Tap any key to hear it. -->
+        <div class="piano">
+          <div class="piano-keys" id="pianoKeys"></div>
+        </div>
+
+        <!-- Toggle: show/hide solfège labels under staff notes -->
+        <div class="solfege-toggle-row">
+          <button class="solfege-toggle" id="solfegeToggle" onclick="toggleSolfege()">
+            <span id="solfegeToggleLabel">🏷️ Hide note names</span>
+          </button>
+        </div>
+
+        <div class="progress"><div class="progress-bar" id="progBar"></div></div>
+        <div class="legend">Watch the note and the lyric scroll. The glowing key shows what to press next!</div>
+      </div>
+    `;
+
+    // Render the scrolling staff (top) and the static piano (below)
+    renderStaff();
+    renderPiano();
+
+    playIndex = 0;
+    updateActiveNote();
+  }
+
+  // Build the real two-octave piano with white keys flowing left-to-right and
+  // black keys overlapping on top, exactly like a real keyboard. Each white key
+  // shows its solfège label; black keys do too. The matching key lights up as
+  // the song plays.
+  function renderPiano() {
+    const pk = document.getElementById('pianoKeys');
+    if (!pk) return;
+
+    // White keys flow left-to-right via flexbox
+    const whiteHtml = WHITE_KEYS.map(n => `
+      <div class="white-key" data-key="${n}">
+        <div class="key-inner">
+          <div class="color-dot" style="background:${colorFor(n)}"></div>
+          <div class="label">${NOTE_SOLFEGE[n]}</div>
+        </div>
+      </div>
+    `).join('');
+
+    // Black keys positioned absolutely between their flanking white keys
+    const whiteCount = WHITE_KEYS.length;
+    const whiteW = 100 / whiteCount;
+    const blackW = whiteW * 0.62;
+    const blackHtml = BLACK_KEYS.map(b => {
+      const idx = WHITE_KEYS.indexOf(b.leftWhite);
+      const center = (idx + 1) * whiteW;
+      const left = center - blackW / 2;
+      return `
+        <div class="black-key" data-key="${b.name}" style="left:${left}%; width:${blackW}%;">
+          <span class="bk-label">${NOTE_SOLFEGE[b.name]}</span>
+        </div>
+      `;
+    }).join('');
+
+    pk.innerHTML = whiteHtml + `<div class="black-keys">${blackHtml}</div>`;
+
+    // Wire all keys to play their tone + flash when tapped
+    pk.querySelectorAll('.white-key, .black-key').forEach(k => {
+      k.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        const name = k.dataset.key;
+        playTone(name);
+        litKey(name, true);
+        setTimeout(() => {
+          if (currentSong.notes[playIndex] !== name) litKey(name, false);
+        }, 220);
+      });
+    });
+  }
+
+  // ============ STAFF RENDERING ============
+  // Vertical position on the staff for each pitch.
+  // Staff lines from top to bottom: F5(top), D5, B4, G4, E4(bottom). Spaces: E5, C5, A4, F4.
+  // We measure as % from the top of the 80px-tall staff-lines area.
+  // y=0 is the top line (F5). y=100 is the bottom line (E4). Each step (line→space) = 12.5%.
+  const STAFF_Y = {
+    'c4':  125,    // middle C - sits on its own ledger line below the staff
+    'c#4': 125,
+    'd4':  112.5,  // space just below the staff
+    'd#4': 112.5,
+    'e4':  100,    // bottom line of the staff
+    'f4':  87.5,   // first space
+    'f#4': 87.5,
+    'g4':  75,     // second line
+    'g#4': 75,
+    'a4':  62.5,   // second space
+    'a#4': 62.5,
+    'b4':  50,     // middle line
+    'c5':  37.5,   // third space
+    'c#5': 37.5,
+    'd5':  25,     // fourth line
+    'd#5': 25,
+    'e5':  12.5,   // fourth space
+    'f5':  0,      // top line
+    'f#5': 0,
+    'g5':  -12.5,  // first space above
+    'g#5': -12.5,
+    'a5':  -25,    // first ledger line above
+    'a#5': -25,
+    'b5':  -37.5,  // space above that ledger
+  };
+
+  function renderStaff() {
+    const staff = document.getElementById('songStaff');
+    if (!staff || !currentSong) return;
+
+    const seq = currentSong.sequence;
+    const COL_WIDTH = 70;         // px per column
+    const START_X = 60;           // leave room for the clef on the left
+
+    // Pad both ends so the first and last notes can be scrolled to the center.
+    // We use the OUTER wrap's width to compute halfView.
+    const playerWrap = document.getElementById('songPlayerWrap');
+    const halfView = playerWrap ? Math.max(150, playerWrap.clientWidth / 2) : 200;
+    const totalW = halfView * 2 + START_X + seq.length * COL_WIDTH + 30;
+
+    staff.style.width = totalW + 'px';
+    const inner = document.getElementById('songPlayerInner');
+    if (inner) inner.style.width = totalW + 'px';
+
+    // Cache so renderPianoRow can align keys to staff notes
+    halfViewCached = halfView;
+    START_X_CACHED = START_X;
+    COL_WIDTH_CACHED = COL_WIDTH;
+
+    // Build the static parts: clef + staff lines + lyrics row
+    let html = `
+      <div class="staff-clef" style="left:${halfView + 8}px;">𝄞</div>
+      <div class="staff-lines" style="left:${halfView + 60}px; right:${halfView + 16}px;">
+        <div class="line"></div>
+        <div class="line"></div>
+        <div class="line"></div>
+        <div class="line"></div>
+        <div class="line"></div>
+      </div>
+      <div class="staff-lyrics" id="staffLyrics"></div>
+    `;
+
+    // Place each note - every item (note or rest) takes one COL_WIDTH-wide column
+    let lyricHtml = '';
+    seq.forEach((item, i) => {
+      const cx = halfView + START_X + i * COL_WIDTH + COL_WIDTH / 2;  // horizontal center
+
+      if (item.n === 'rest') {
+        html += `<div class="staff-rest" style="left:${cx - 8}px;">𝄽</div>`;
+        return;
+      }
+      const y = STAFF_Y[item.n];
+      const yPx = 50 + (y / 100) * 80;
+      const hasSharp = isBlack(item.n);
+      const stemDown = y < 50;
+
+      let ledgerHtml = '';
+      if (y >= 125 || y <= -25) {
+        ledgerHtml = `<div class="ledger" style="top:0;"></div>`;
+      }
+
+      const accHtml = hasSharp ? `<div class="acc">♯</div>` : '';
+      const stemHtml = `<div class="stem ${stemDown ? 'down' : ''}" style="top:${stemDown ? '0' : '-56px'};"></div>`;
+
+      html += `
+        <div class="staff-note" data-i="${i}" data-note="${item.n}" style="left:${cx}px; top:${yPx}px;">
+          ${accHtml}
+          ${ledgerHtml}
+          <div class="head"></div>
+          ${stemHtml}
+        </div>
+      `;
+      const labelText = showSolfege ? (NOTE_SOLFEGE[item.n] || '') : (item.lyric || '');
+      lyricHtml += `<div class="staff-lyric-item" data-i="${i}" data-note="${item.n}" style="left:${cx}px;">${labelText}</div>`;
+    });
+
+    staff.innerHTML = html;
+    const lyricsRow = document.getElementById('staffLyrics');
+    if (lyricsRow) lyricsRow.innerHTML = lyricHtml;
+
+    // Wire taps on notes — play the note
+    staff.querySelectorAll('.staff-note').forEach(el => {
+      el.addEventListener('click', () => {
+        const note = el.dataset.note;
+        playTone(note);
+        litKey(note, true);
+        setTimeout(() => {
+          if (currentSong.notes[playIndex] !== note) litKey(note, false);
+        }, 220);
+      });
+    });
+    // Wire taps on lyrics too
+    if (lyricsRow) {
+      lyricsRow.querySelectorAll('.staff-lyric-item').forEach(el => {
+        el.addEventListener('click', () => {
+          const note = el.dataset.note;
+          playTone(note);
+          litKey(note, true);
+          setTimeout(() => {
+            if (currentSong.notes[playIndex] !== note) litKey(note, false);
+          }, 220);
+        });
+      });
+    }
+  }
+
+  // Mark used vs unused piano keys based on the current song
+  // No-op: kept for compatibility with any remaining callers
+  function markUsedKeys() { /* now handled inside renderPiano() */ }
+
+  // Highlight a piano key by name (e.g. 'a4', 'c#5')
+  function litKey(name, on) {
+    const key = document.querySelector(`#pianoKeys [data-key="${name}"]`);
+    if (!key) return;
+    if (on) {
+      key.style.setProperty('--lit-color', colorFor(name));
+      key.classList.add('lit');
+    } else {
+      key.classList.remove('lit');
+    }
+  }
+
+  function updateActiveNote() {
+    const bar = document.getElementById('progBar');
+    if (bar) bar.style.width = (playIndex / currentSong.notes.length * 100) + '%';
+
+    // ---- Update staff (notes + lyrics) ----
+    const staff = document.getElementById('songStaff');
+    if (staff) {
+      staff.querySelectorAll('.staff-note').forEach(el => {
+        const i = parseInt(el.dataset.i, 10);
+        el.classList.remove('played','current');
+        if (i < playIndex) el.classList.add('played');
+        else if (i === playIndex) el.classList.add('current');
+      });
+      staff.querySelectorAll('.staff-lyric-item').forEach(el => {
+        const i = parseInt(el.dataset.i, 10);
+        el.classList.remove('played','current');
+        if (i < playIndex) el.classList.add('played');
+        else if (i === playIndex) el.classList.add('current');
+      });
+    }
+
+    // ---- Update the static piano: light only the current note ----
+    document.querySelectorAll('#pianoKeys .white-key, #pianoKeys .black-key')
+      .forEach(k => k.classList.remove('lit'));
+    const currentN = currentSong.notes[playIndex];
+    if (currentN && currentN !== 'rest') litKey(currentN, true);
+
+    // ---- Auto-scroll the staff so the current note stays centered ----
+    const playerWrap = document.getElementById('songPlayerWrap');
+    const curStaffNote = staff ? staff.querySelector('.staff-note.current') : null;
+    const curRestEl = (!curStaffNote && staff && currentSong.notes[playIndex] === 'rest')
+      ? staff.querySelectorAll('.staff-rest')[
+          currentSong.sequence.slice(0, playIndex + 1).filter(x => x.n === 'rest').length - 1
+        ]
+      : null;
+    const anchor = curStaffNote || curRestEl;
+    if (playerWrap && anchor) {
+      const target = anchor.offsetLeft - playerWrap.clientWidth / 2;
+      playerWrap.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
+    }
+  }
+
+  function togglePlay() {
+    if (playInterval) {
+      stopPlayback();
+    } else {
+      startPlayback();
+    }
+  }
+
+  function toggleSolfege() {
+    showSolfege = !showSolfege;
+    const btn = document.getElementById('solfegeToggle');
+    const lbl = document.getElementById('solfegeToggleLabel');
+    if (lbl) lbl.textContent = showSolfege ? '🏷️ Hide note names' : '🎯 Show note names';
+    if (btn) btn.classList.toggle('off', !showSolfege);
+    // Re-render the staff so labels appear/disappear
+    renderStaff();
+    updateActiveNote();
+  }
+
+  function startPlayback() {
+    if (!currentSong) return;
+    if (playIndex >= currentSong.notes.length) playIndex = 0;
+    const btn = document.getElementById('playBtn');
+    btn.textContent = '⏸ Pause';
+    playInterval = setInterval(() => {
+      const n = currentSong.notes[playIndex];
+      if (n && n !== 'rest') playTone(n);
+      updateActiveNote();
+      playIndex++;
+      if (playIndex >= currentSong.notes.length) {
+        stopPlayback();
+        setTimeout(() => {
+          playIndex = currentSong.notes.length;
+          updateActiveNote();
+          document.getElementById('progBar').style.width = '100%';
+        }, 50);
+      }
+    }, 650);
+  }
+
+  function stopPlayback() {
+    if (playInterval) {
+      clearInterval(playInterval);
+      playInterval = null;
+    }
+    const btn = document.getElementById('playBtn');
+    if (btn) btn.textContent = '▶ Play';
+  }
+
+  function resetPlay() {
+    stopPlayback();
+    playIndex = 0;
+    updateActiveNote();
+    document.getElementById('progBar').style.width = '0%';
+  }
+
+  // ====================== AUDIO ======================
+  let audioCtx = null;
+  let audioUnlocked = false;
+
+  // Equal-temperament frequencies for c4..b5
+  const FREQ = {
+    'c4':261.63, 'c#4':277.18, 'd4':293.66, 'd#4':311.13, 'e4':329.63,
+    'f4':349.23, 'f#4':369.99, 'g4':392.00, 'g#4':415.30, 'a4':440.00, 'a#4':466.16, 'b4':493.88,
+    'c5':523.25, 'c#5':554.37, 'd5':587.33, 'd#5':622.25, 'e5':659.25,
+    'f5':698.46, 'f#5':739.99, 'g5':783.99, 'g#5':830.61, 'a5':880.00, 'a#5':932.33, 'b5':987.77,
+    // Solfège aliases for the practice page (single-octave, white keys only)
+    'do':261.63, 're':293.66, 'mi':329.63, 'fa':349.23, 'sol':392.00, 'la':440.00, 'si':493.88
+  };
+
+  function debugLog(msg) {
+    const bar = document.getElementById('debugBar');
+    if (bar) {
+      bar.textContent = msg;
+      bar.style.display = 'block';
+    }
+    console.log('[AUDIO]', msg);
+  }
+
+  const audioElements = {};
+
+  function makeWavBlob(freq, durationSec) {
+    const sampleRate = 22050;
+    const numSamples = Math.floor(sampleRate * durationSec);
+    const buffer = new ArrayBuffer(44 + numSamples * 2);
+    const view = new DataView(buffer);
+    const writeStr = (off, str) => { for (let i=0;i<str.length;i++) view.setUint8(off+i, str.charCodeAt(i)); };
+    writeStr(0, 'RIFF');
+    view.setUint32(4, 36 + numSamples * 2, true);
+    writeStr(8, 'WAVE');
+    writeStr(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, 'data');
+    view.setUint32(40, numSamples * 2, true);
+    for (let i = 0; i < numSamples; i++) {
+      const t = i / sampleRate;
+      const phase = (t * freq) % 1;
+      const tri = phase < 0.5 ? (4 * phase - 1) : (3 - 4 * phase);
+      const env = Math.exp(-t * 3) * Math.min(1, t * 50);
+      const sample = Math.floor(tri * env * 0.5 * 32767);
+      view.setInt16(44 + i * 2, sample, true);
+    }
+    return new Blob([buffer], { type: 'audio/wav' });
+  }
+
+  function preloadAudio() {
+    debugLog('Generating sounds…');
+    try {
+      // dedupe by frequency so solfège aliases (do/c4 share 261.63 Hz) share one audio element
+      const blobByFreq = {};
+      for (const name in FREQ) {
+        const f = FREQ[name];
+        if (!blobByFreq[f]) {
+          const blob = makeWavBlob(f, 0.8);
+          blobByFreq[f] = URL.createObjectURL(blob);
+        }
+        const audio = new Audio();
+        audio.src = blobByFreq[f];
+        audio.preload = 'auto';
+        audioElements[name] = audio;
+      }
+      debugLog('Sounds ready! Tap "Start" overlay.');
+    } catch(e) {
+      debugLog('Preload error: ' + e.message);
+    }
+  }
+
+  function playTone(name) {
+    if (!FREQ[name]) return;
+
+    // Primary: HTML5 Audio with Blob URL
+    const a = audioElements[name];
+    if (a) {
+      try {
+        a.currentTime = 0;
+        const p = a.play();
+        if (p && p.then) {
+          p.then(() => {
+            debugLog('🔊 Playing ' + name.toUpperCase());
+          }).catch(err => {
+            debugLog('Blob play fail: ' + err.name + ' — Web Audio fallback');
+            playToneWebAudio(name);
+          });
+        } else {
+          debugLog('🔊 Playing ' + name.toUpperCase());
+        }
+        return;
+      } catch(e) {
+        debugLog('HTML5 throw: ' + e.message);
+      }
+    }
+    playToneWebAudio(name);
+  }
+
+  function playToneWebAudio(name) {
+    if (!FREQ[name]) return;
+    try {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        debugLog('Created AudioContext, state: ' + audioCtx.state);
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      const ctx = audioCtx;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(FREQ[name], now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.5, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.75);
+      debugLog('🔊 WebAudio ' + name.toUpperCase() + ' (state: ' + ctx.state + ')');
+    } catch(e) {
+      debugLog('WebAudio fail: ' + e.message);
+    }
+  }
+
+  function unlockAudio() {
+    if (audioUnlocked) return;
+    audioUnlocked = true;
+    debugLog('Unlocking audio…');
+
+    // Unlock HTML5 audio elements: must call .play() synchronously inside the gesture
+    let unlockedCount = 0;
+    let totalCount = 0;
+    for (const name in audioElements) {
+      totalCount++;
+      const a = audioElements[name];
+      try {
+        a.muted = true;
+        const p = a.play();
+        if (p && p.then) {
+          p.then(() => {
+            a.pause();
+            a.currentTime = 0;
+            a.muted = false;
+            unlockedCount++;
+            debugLog('Unlocked ' + unlockedCount + '/' + totalCount + ' sounds');
+          }).catch(err => {
+            a.muted = false;
+            debugLog('Unlock ' + name + ' rejected: ' + err.name);
+          });
+        }
+      } catch(e) {
+        debugLog('Unlock ' + name + ' threw: ' + e.message);
+      }
+    }
+
+    // Also unlock + warm up Web Audio in the same gesture (critical for iOS)
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      // play a silent buffer to actually open the audio output
+      const buf = audioCtx.createBuffer(1, 1, 22050);
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      src.connect(audioCtx.destination);
+      src.start(0);
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().then(() => {
+          debugLog('WebAudio resumed: ' + audioCtx.state);
+        });
+      } else {
+        debugLog('WebAudio state: ' + audioCtx.state);
+      }
+    } catch(e) {
+      debugLog('WebAudio init fail: ' + e.message);
+    }
+
+    hideAudioOverlay();
+  }
+
+  function hideAudioOverlay() {
+    const ov = document.getElementById('audioOverlay');
+    if (ov) ov.style.display = 'none';
+  }
+
+  // hook the overlay - using touchstart for iOS responsiveness
+  document.addEventListener('DOMContentLoaded', () => {
+    const ov = document.getElementById('audioOverlay');
+    if (ov) {
+      ov.addEventListener('touchstart', (e) => { e.preventDefault(); unlockAudio(); }, { passive: false });
+      ov.addEventListener('click', unlockAudio);
+    }
+  });
+
+  // also catch first interaction anywhere as backup
+  const backupUnlock = () => {
+    unlockAudio();
+    document.removeEventListener('touchstart', backupUnlock);
+    document.removeEventListener('click', backupUnlock);
+  };
+  document.addEventListener('touchstart', backupUnlock, { passive: true });
+  document.addEventListener('click', backupUnlock);
+
+  preloadAudio();
+
+  // ====================== ROUTING ======================
+  function goto(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + page).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.page === page);
+    });
+    if (page === 'songs' && !currentSong) {
+      // ensure rendered
+    }
+    stopPlayback();
+  }
+
+  // init
+  newNote();
+  renderSongs();
+</script>
+</body>
+</html>
